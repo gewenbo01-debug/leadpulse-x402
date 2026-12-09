@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.gewenbo01-debug/leadpulse-x402",
-  "description": "Zero-API-key B2B company enrichment, 28-signature tech stack, ATS hiring, DoH MX/DMARC & RDAP age probe.",
+  "description": "Zero-API-key B2B domain enrichment, 28 tech/ATS signals, DoH MX/DMARC & RDAP age.",
   "repository": {
     "url": "https://github.com/gewenbo01-debug/leadpulse-x402",
     "source": "github"
