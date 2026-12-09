@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gewenbo01-debug/leadpulse-x402",
+  "description": "Zero-API-key B2B company enrichment, 28-signature tech stack, ATS hiring, DoH MX/DMARC & RDAP age probe.",
+  "repository": {
+    "url": "https://github.com/gewenbo01-debug/leadpulse-x402",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "icons": [
+    {
+      "src": "https://leadpulse.psyverse.fun/icon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://leadpulse.psyverse.fun/mcp"
+    }
+  ]
+}

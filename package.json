@@ -1,0 +1,26 @@
+{
+  "name": "leadpulse-x402",
+  "version": "1.0.0",
+  "description": "Zero-API-key B2B company enrichment, 28-signature tech stack & ATS hiring radar, DoH MX/DMARC + RDAP age probe, $0.015 x402 Prospect Dossier API, MCP server & $29 Enrichment Kit.",
+  "type": "module",
+  "main": "server.js",
+  "bin": {
+    "leadpulse-x402": "bin/cli.mjs"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/verify.mjs"
+  },
+  "keywords": [
+    "b2b-enrichment",
+    "company-enrichment",
+    "clearbit-alternative",
+    "tech-stack-detector",
+    "sales-agent",
+    "x402",
+    "mcp",
+    "usdc",
+    "base"
+  ],
+  "license": "MIT"
+}
