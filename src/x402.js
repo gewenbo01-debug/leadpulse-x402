@@ -150,6 +150,7 @@ export async function verifyAndSettleX402({
 
   const requirements = buildPaymentRequirements({ amountAtomic, resourceUrl, description });
   const payloadObj = parsed.payload;
+  const version = Number(payloadObj?.x402Version || (payloadObj?.network === "base" ? 1 : 0) || parsed.version || 2);
   const accepted =
     payloadObj && typeof payloadObj === "object"
       ? {
@@ -163,14 +164,34 @@ export async function verifyAndSettleX402({
         }
       : requirements;
 
+  const normalizedPayload =
+    version === 1
+      ? { ...payloadObj, x402Version: 1 }
+      : {
+          ...payloadObj,
+          x402Version: 2,
+          accepted,
+        };
+  const paymentRequirements =
+    version === 1
+      ? {
+          scheme: "exact",
+          network: "base",
+          maxAmountRequired: String(amountAtomic),
+          resource: resourceUrl,
+          description,
+          mimeType: "application/json",
+          payTo: PAY_TO_ADDRESS,
+          maxTimeoutSeconds: 120,
+          asset: BASE_USDC_ADDRESS,
+          extra: { name: "USD Coin", version: "2" },
+        }
+      : requirements;
+
   const verifyBody = {
-    x402Version: parsed.version,
-    paymentPayload: {
-      ...payloadObj,
-      x402Version: payloadObj.x402Version || parsed.version,
-      accepted,
-    },
-    paymentRequirements: requirements,
+    x402Version: version,
+    paymentPayload: normalizedPayload,
+    paymentRequirements,
   };
 
   try {
