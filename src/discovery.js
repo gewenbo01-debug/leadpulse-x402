@@ -30,9 +30,11 @@ export function buildX402Discovery(baseUrl = CANONICAL_URL) {
     network: "eip155:8453",
     resources: [
       `${baseUrl}/api/prospect-dossier`,
-      `${baseUrl}/api/enrich`,
-      `${baseUrl}/api/kit-manifest`,
     ],
+    endpoints: [
+      { path: "/api/prospect-dossier", method: "GET", priceUsd: "0.015", amountAtomic: PRICING.dossierAtomic },
+    ],
+    freeEndpoints: ["/api/health", "/api/enrich", "/api/kit-manifest", "/mcp"],
     accepts: paidChallenge.accepts,
     extensions: paidChallenge.extensions,
     mcp: `${baseUrl}/mcp`,
@@ -106,43 +108,83 @@ export function buildOpenApiSpec(baseUrl = CANONICAL_URL) {
       version: SERVICE_VERSION,
       description:
         "Zero-API-key B2B company enrichment, 28-signature tech stack & ATS hiring radar, Cloudflare DoH MX/DMARC, RDAP domain age, and outbound prospect brief API.",
+      "x-guidance":
+        "Use FREE GET /api/enrich?domain=linear.app first. Use PAID GET/POST /api/prospect-dossier ($0.015 Base USDC) via x402 for full B2B enrichment & 3 outbound hooks.",
+      contact: {
+        name: "Psyverse (gewenbo.eth)",
+        url: "https://psyverse.fun/payment",
+        email: "libertarianweb3@gmail.com",
+      },
     },
     servers: [{ url: baseUrl }],
     paths: {
       "/api/health": {
-        get: { summary: "Health check", responses: { 200: { description: "Service healthy" } } },
+        get: {
+          operationId: "healthCheck",
+          summary: "Health check",
+          security: [],
+          responses: { 200: { description: "Service healthy", content: { "application/json": { schema: { type: "object" } } } } },
+        },
       },
       "/api/enrich": {
         get: {
+          operationId: "enrichDomainFree",
           summary: "Free live B2B domain enrichment & tech stack preview",
+          security: [],
           parameters: [
-            { name: "domain", in: "query", required: false, schema: { type: "string", example: "linear.app" } },
+            { name: "domain", in: "query", required: false, schema: { type: "string", default: "linear.app" } },
             { name: "url", in: "query", required: false, schema: { type: "string" } },
           ],
-          responses: { 200: { description: "Enriched company snapshot JSON" } },
+          responses: { 200: { description: "Enriched company snapshot JSON", content: { "application/json": { schema: { type: "object" } } } } },
         },
       },
       "/api/prospect-dossier": {
         get: {
+          operationId: "prospectDossierGet",
           summary: "Paid x402 Full B2B Prospect Dossier + 3 Tailored Outbound Hooks ($0.015 Base USDC)",
-          parameters: [{ name: "domain", in: "query", required: true, schema: { type: "string", example: "linear.app" } }],
+          "x-payment-info": {
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.015", currency: "USD" },
+          },
+          parameters: [{ name: "domain", in: "query", required: true, schema: { type: "string", default: "linear.app" } }],
           responses: {
-            200: { description: "Complete company enrichment + outbound brief JSON" },
+            200: { description: "Complete company enrichment + outbound brief JSON", content: { "application/json": { schema: { type: "object" } } } },
             402: { description: "x402 Payment Required ($0.015 Base USDC)" },
           },
         },
         post: {
+          operationId: "prospectDossierPost",
           summary: "Paid x402 Full B2B Prospect Dossier via JSON body ($0.015 Base USDC)",
+          "x-payment-info": {
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.015", currency: "USD" },
+          },
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["domain"],
+                  properties: {
+                    domain: { type: "string", default: "linear.app" },
+                  },
+                },
+              },
+            },
+          },
           responses: {
-            200: { description: "Complete company enrichment + outbound brief JSON" },
+            200: { description: "Complete company enrichment + outbound brief JSON", content: { "application/json": { schema: { type: "object" } } } },
             402: { description: "x402 Payment Required ($0.015 Base USDC)" },
           },
         },
       },
       "/mcp": {
         post: {
+          operationId: "mcpRpc",
           summary: "Streamable HTTP MCP server endpoint",
-          responses: { 200: { description: "JSON-RPC 2.0 MCP response" } },
+          security: [],
+          responses: { 200: { description: "JSON-RPC 2.0 MCP response", content: { "application/json": { schema: { type: "object" } } } } },
         },
       },
     },
